@@ -1,0 +1,196 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<title>Comments</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f1f1f1;
+padding:40px;
+}
+
+.container{
+max-width:600px;
+margin:auto;
+background:white;
+padding:25px;
+border-radius:12px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+h2{
+margin-bottom:20px;
+}
+
+/* COMMENT */
+
+.comment{
+display:flex;
+align-items:flex-start;
+gap:10px;
+padding:10px 0;
+border-bottom:1px solid #eee;
+}
+
+.comment img{
+width:35px;
+height:35px;
+border-radius:50%;
+object-fit:cover;
+}
+
+.text{
+flex:1;
+}
+
+.text b{
+color:#333;
+}
+
+/* DELETE */
+
+.delete{
+background:red;
+color:white;
+border:none;
+padding:4px 10px;
+border-radius:5px;
+cursor:pointer;
+font-size:12px;
+}
+
+/* INPUT */
+
+.commentBox{
+display:flex;
+gap:10px;
+margin-top:20px;
+}
+
+.commentBox input{
+flex:1;
+padding:10px;
+border:1px solid #ccc;
+border-radius:6px;
+}
+
+.commentBox button{
+padding:10px 20px;
+background:#ff4b2b;
+border:none;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>💬 Comments</h2>
+
+<div id="commentList"></div>
+
+<div class="commentBox">
+
+<input id="commentInput" placeholder="Write comment">
+
+<button onclick="sendComment()">Post</button>
+
+</div>
+
+</div>
+
+<script>
+
+const params = new URLSearchParams(window.location.search)
+const postId = params.get("post")
+
+/* LOAD COMMENTS */
+
+async function loadComments(){
+
+const res = await fetch("/comments/"+postId)
+const data = await res.json()
+
+const list = document.getElementById("commentList")
+
+list.innerHTML=""
+
+data.forEach(c=>{
+
+const username = c.user?.username || "User"
+const profile = c.user?.profileImage || "default.png"
+
+list.innerHTML += `
+
+<div class="comment">
+
+<img src="/uploads/${profile}">
+
+<div class="text">
+
+<b>${username}</b><br>
+${c.text}
+
+</div>
+
+<button class="delete"
+onclick="deleteComment('${c._id}')">
+Delete
+</button>
+
+</div>
+
+`
+
+})
+
+}
+
+/* SEND COMMENT */
+
+async function sendComment(){
+
+const text = document.getElementById("commentInput").value
+
+if(!text) return alert("Write comment")
+
+await fetch("/comment/"+postId,{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({text})
+})
+
+document.getElementById("commentInput").value=""
+
+loadComments()
+
+}
+
+/* DELETE COMMENT */
+
+async function deleteComment(commentId){
+
+await fetch("/deletecomment/"+postId+"/"+commentId,{
+method:"DELETE"
+})
+
+loadComments()
+
+}
+
+loadComments()
+
+</script>
+
+</body>
+</html>

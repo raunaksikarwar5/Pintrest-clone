@@ -1,0 +1,348 @@
+   <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pinterest Feed</title>
+
+ <style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+background:#f5f5f5;
+}
+
+/* NAVBAR */
+
+.navbar{
+width:100%;
+background:white;
+padding:15px 40px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+
+.logo{
+font-size:22px;
+font-weight:bold;
+color:#ff4b2b;
+}
+
+.navlinks{
+display:flex;
+align-items:center;
+gap:25px;
+}
+
+.navlinks a{
+text-decoration:none;
+color:#333;
+font-weight:bold;
+}
+
+.navlinks a:hover{
+color:#ff4b2b;
+}
+
+/* FEED GRID */
+
+.container{
+padding:30px;
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+gap:25px;
+}
+
+/* CARD */
+
+.card{
+background:white;
+border-radius:12px;
+overflow:hidden;
+box-shadow:0 6px 15px rgba(0,0,0,0.08);
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-5px);
+}
+
+/* POST IMAGE */
+
+.postimg{
+width:100%;
+height:260px;
+object-fit:cover;
+}
+
+/* CONTENT */
+
+.content{
+padding:15px;
+}
+
+/* USER */
+
+.user{
+display:flex;
+align-items:center;
+gap:10px;
+margin-bottom:10px;
+}
+
+.profileimg{
+width:35px;
+height:35px;
+border-radius:50%;
+object-fit:cover;
+}
+
+.username{
+font-weight:bold;
+color:black;
+text-decoration:none;
+font-size:14px;
+}
+
+.caption{
+margin-bottom:12px;
+font-size:14px;
+color:#555;
+}
+
+/* ACTION BUTTONS */
+
+.actions{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+}
+
+/* LIKE */
+
+.likebtn{
+background:#ff4b2b;
+border:none;
+color:white;
+padding:7px 12px;
+border-radius:6px;
+cursor:pointer;
+font-size:13px;
+}
+
+.likebtn:hover{
+background:#ff2a00;
+}
+
+/* COMMENT */
+
+.comment{
+background:#3a86ff;
+border:none;
+color:white;
+padding:7px 12px;
+border-radius:6px;
+cursor:pointer;
+font-size:13px;
+}
+
+.comment:hover{
+background:#2563eb;
+}
+
+/* DELETE */
+
+.deletebtn{
+background:black;
+border:none;
+color:white;
+padding:7px 12px;
+border-radius:6px;
+cursor:pointer;
+font-size:13px;
+}
+
+.deletebtn:hover{
+background:#333;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<div class="navbar">
+
+<div class="logo">MyPinterest</div>
+
+<div class="navlinks">
+<a href="/feed.html">Home</a>
+<a href="/create.html">Create Post</a>
+<a href="/register.html">Register</a>
+<a href="/login.html">Logout</a>
+
+<a id="profileLink">
+<img id="navProfile" class="profileimg">
+</a>
+
+</div>
+
+</div>
+
+<!-- FEED -->
+
+<div class="container" id="feed"></div>
+
+<script>
+
+/* =========================
+LOAD CURRENT USER
+========================= */
+
+async function loadUser(){
+
+const res = await fetch("/currentuser")
+const user = await res.json()
+
+if(!user) return
+
+document.getElementById("navProfile").src = "/uploads/" + user.profileImage
+document.getElementById("profileLink").href = "/profile.html?user=" + user.username
+
+}
+
+/* =========================
+LOAD FEED
+========================= */
+
+async function loadFeed(){
+
+const res = await fetch("/feed")
+const data = await res.json()
+
+const feed = document.getElementById("feed")
+feed.innerHTML=""
+
+data.forEach(post=>{
+
+const username = post.user?.username || "User"
+const profileImage = post.user?.profileImage || "default.png"
+
+const card = `
+
+<div class="card">
+
+<img class="postimg" src="/uploads/${post.image}">
+
+<div class="content">
+
+<div class="user">
+
+<a href="/profile.html?user=${username}">
+<img class="profileimg" src="/uploads/${profileImage}">
+</a>
+
+<a class="username" href="/profile.html?user=${username}">
+${username}
+</a>
+
+</div>
+
+<p class="caption">${post.caption}</p>
+
+<div class="actions">
+
+<button class="likebtn" onclick="likePost('${post._id}')">
+ ❤️ ${post.likes.length} Likes
+</button>
+ <button class="comment" onclick="comments('${post._id}')">
+💬 ${post.comments ? post.comments.length : 0} Comments
+</button>
+<button class="deletebtn" onclick="deletePost('${post._id}')">
+Delete
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+`
+
+feed.innerHTML += card
+
+})
+
+}
+
+/* =========================
+DELETE POST
+========================= */
+
+function deletePost(id){
+
+fetch("/deletepost/" + id,{
+method:"DELETE"
+})
+.then(res=>res.json())
+.then(data=>{
+
+if(data.success){
+
+alert("Post deleted")
+location.reload()
+
+}else{
+
+alert("Delete failed")
+
+}
+
+})
+.catch(err=>console.log(err))
+
+}
+function comments(id){
+
+window.location.href = "/comments.html?post=" + id
+
+}
+
+
+/* =========================
+LIKE POST
+========================= */
+
+ function likePost(id){
+
+fetch("/like/" + id)
+.then(res=>res.json())
+.then(data=>{
+
+location.reload()
+
+})
+
+}
+
+/* =========================
+PAGE LOAD
+========================= */
+
+loadUser()
+loadFeed()
+
+</script>
+
+</body>
+</html>

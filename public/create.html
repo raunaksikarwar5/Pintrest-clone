@@ -1,0 +1,79 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Create Post</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f1f1f1;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+background-color:rgb(172,41,41);
+}
+
+.card{
+background:white;
+padding:30px;
+border-radius:10px;
+width:350px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h2{
+text-align:center;
+margin-bottom:20px;
+}
+
+input, textarea{
+width:100%;
+padding:10px;
+margin:10px 0;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+button{
+width:100%;
+padding:10px;
+background:red;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{
+background:darkred;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>Create Post</h2>
+
+<form action="/createpost" method="POST" enctype="multipart/form-data">
+
+<label>Upload Image</label>
+<input type="file" name="image">
+
+<label>OR Paste Image URL</label>
+<input type="text" name="imageUrl" placeholder="Paste image link">
+
+<textarea name="caption" placeholder="Write caption"></textarea>
+
+<button>Create Post</button>
+
+</form>
+
+</div>
+
+</body>
+</html>
